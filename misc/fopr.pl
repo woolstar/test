@@ -1,13 +1,9 @@
-#!/usr/bin/perl
+#!/usr/bin/perl -s
 
 use v5.36 ;
+use vars qw($n) ;
 use strict ;
 use warnings ;
-
-use File::Path qw( make_path ) ;
-use File::Basename qw( basename ) ;
-
-my $prog= basename( $0 ) ;
 
 my @track=
 (
@@ -22,51 +18,35 @@ sub min_for ( $count ) { $count >= 16 ? 4 : 2 }
 
 sub count_files ( $dir )
 {
-	return 0 unless -d $dir ;
-	opendir my $dh, $dir or die "$prog: cannot opendir $dir: $!" ;
-	my $n= 0 ;
-	while ( my $e= readdir( $dh ) )
-	{
-		next if $e eq '.' or $e eq '..' ;
-		++ $n if -f "$dir/$e" ;
-	}
-	closedir $dh ;
-	$n
+    return 0 unless -d $dir ;
+    opendir my $dh, $dir or return ;
+    my $n= 0 ;
+    while ( my $e= readdir( $dh ) )
+    {
+            next if $e eq '.' or $e eq '..' ;
+            ++ $n if -f "$dir/$e" ;
+    }
+    closedir $dh ;
+    $n
 }
 
-sub sample ( $dest, $count, $source )
+sub sample ( $src, $dest, $count )
 {
-	make_path( $dest ) unless -d $dest ;
-	system "( cd $dest ; samp.pl $count $source )"
-		and die "$prog: $samp failed for $dest" ;
+    say "( cd $src ; samp.pl $count ../$dest )" and return if $n ;
+    system "( cd $src ; samp.pl $count ../$dest )" and die "failed for $dest" ;
 }
 
-sub process ( $dest, $count, $source )
+sub process ( $source, $dest, $count )
 {
-	my $min= min_for( $count ) ;
-	my $have= count_files( $dest ) ;
+    $count //= 12 ;
+    my $min= min_for( $count ) ;
+    my $have= count_files( $dest ) ;
 
-	if ( $have == 0 )
-	{
-		say "$dest: empty, filling with $count from $source" ;
-		sample( $dest, $count, $source ) ;
-	}
-	elsif ( $have < $min )
-	{
-		say "$dest: $have files, topping off with $min from $source" ;
-		sample( $dest, $min, $source ) ;
-	}
-	else
-	{
-		say "$dest: ok ($have files)" ;
-	}
+    say "$dest: $have $count $min" if $n ;
+
+    if ( $have == 0 ) { sample( $source, $dest, $count ) ; }
+      elsif ( $have < $min ) { sample( $source, $dest, $min ) ; }
 }
 
-for my $item ( @track )
-{
-	my $dest= $item->{ dest } ;
-	my $count= $item->{ count } // 12 ;
-	my $source= "../$item->{ source }/" ;
+process( @{$_}{ 'source', 'dest', 'count' } ) for ( @track ) ;
 
-	process( $dest, $count, $source ) ;
-}
