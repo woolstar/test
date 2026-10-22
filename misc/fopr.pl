@@ -11,11 +11,11 @@ my $prog= basename( $0 ) ;
 
 my @track=
 (
-	{ source => 'ur', dest => '_bj', count => 16 },
-	{ source => 'uv', dest => '_bu' },
-	{ source => 'wk', dest => '_h' },
-	{ source => 'wka', dest => '_he' },
-	{ source => 'wkx', dest => '_hx', count => 16 },
+        { source => '_bj', dest => 'ur', count => 16 ),
+        { source => '_bu', dest => 'uv' },
+        { source => '_h' , dest => 'wk'},
+        { source => '_he', dest => 'wka'},
+        { source => '_hx', dest => 'wkx', count => 16 },
 ) ;
 
 sub min_for ( $count ) { $count >= 16 ? 4 : 2 }
