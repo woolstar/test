@@ -1,0 +1,2 @@
+using Pkg
+Pkg.add( ["AbstractPlotting","BenchmarkTools","Clp","Dates","Dierckx","DifferentialEquations","FFTW","ForwardDiff","HypertextLiteral","InteractiveUtils","Interpolations","JLD","JSON","JSServe","JuMP","Libdl","LinearAlgebra","LoopVectorization","LsqFit","Markdown","MathOptInterface","NumericalIntegration","ODE","Optim","ParameterizedFunctions","Pkg","Plots","Pluto","Polynomials","QuadGK","Random","SampledSignals","Statistics","Trapz","WGLMakie"])
